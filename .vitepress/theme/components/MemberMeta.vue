@@ -1,17 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useData, withBase } from 'vitepress'
+import { isMemberPage } from '../memberRoutes'
 import { avatarOf } from '../memberUtils'
 import { savedMembersView } from '../membersViewState'
 import MemberAvatar from './MemberAvatar.vue'
 
-// 成员详情页（archive/members/entries/*.md）在正文上方补出头像、名字与一句话介绍：
+// 成员详情页在正文上方补出头像、名字与一句话介绍：
 // 这几项只写在 frontmatter 里，正文从详细介绍开始。
 const { page } = useData()
 
-const isEntry = computed(() =>
-  (page.value.relativePath || '').startsWith('archive/members/entries/')
-)
+const isEntry = computed(() => isMemberPage(page.value.relativePath))
 const fm = computed(() => page.value.frontmatter)
 const avatar = computed(() => avatarOf(fm.value))
 </script>

@@ -3,14 +3,13 @@ import { computed } from 'vue'
 import { useData, withBase } from 'vitepress'
 import { data } from '../members.data.mts'
 import type { Member } from '../members.data.mts'
+import { isMemberPage } from '../memberRoutes'
 
 // 成员详情页底部的「上一位 / 下一位」翻页。
 // 顺序与成员列表一致：先现有成员，再按年份倒序的往届成员，拼成一条序列；首尾没有就不显示那一侧。
 const { page } = useData()
 
-const PREFIX = 'archive/members/entries/'
-
-// 按详情页地址识别成员：现有与往届可以有同名 id（例如往届的介绍另有地址），地址才是唯一的。
+// 按详情页地址识别成员，现有与往届可以使用相同文件名。
 // 同一地址若在多个分组里出现，只按第一次出现的位置算
 const sequence = computed<Member[]>(() => {
   const seen = new Set<string>()
@@ -18,10 +17,9 @@ const sequence = computed<Member[]>(() => {
   return all.filter((m) => (seen.has(m.url) ? false : (seen.add(m.url), true)))
 })
 
-// 当前页的地址：relativePath 是重写后的 archive/members/entries/<id>.md
 const currentUrl = computed(() => {
-  const rel = page.value.relativePath || ''
-  return rel.startsWith(PREFIX) ? '/' + rel.replace(/\.md$/, '.html') : ''
+  const { relativePath } = page.value
+  return isMemberPage(relativePath) ? '/' + relativePath.replace(/\.md$/, '.html') : ''
 })
 
 const position = computed(() => sequence.value.findIndex((m) => m.url === currentUrl.value))

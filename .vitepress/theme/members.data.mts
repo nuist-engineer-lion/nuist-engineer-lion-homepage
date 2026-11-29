@@ -1,11 +1,9 @@
 import { createContentLoader } from 'vitepress'
 import { avatarOf, parseIds } from './memberUtils'
-import { memberUrl } from './memberRoutes'
 
 // 成员数据加载器：构建时分别扫描 archive/members/current/ 和 alumni/ 下的介绍。
 // 分组与顺序写在成员列表页 archive/members/index.md 的 frontmatter 里（current 现有成员、alumni 往届成员），
 // current/ 中未列出的新条目自动追加到现有成员末尾；alumni/ 中的介绍必须加入年份分组。
-// 公开地址沿用 entries/，与配置中的 rewrites 一致；文件移入往届目录时不改变链接与评论归档。
 
 export interface Member {
   id: string
@@ -53,7 +51,7 @@ export default createContentLoader([
           const id = url.slice(prefix.length).replace(/\.html$/, '')
           return {
             id,
-            url: memberUrl(category, id),
+            url,
             name: String(fm.name),
             bio: String(fm.bio),
             avatar: avatarOf(fm)
@@ -67,13 +65,6 @@ export default createContentLoader([
     const byId = {
       current: new Map(currentMembers.map((m) => [m.id, m])),
       alumni: new Map(alumniMembers.map((m) => [m.id, m]))
-    }
-    const urls = new Set<string>()
-    for (const member of [...currentMembers, ...alumniMembers]) {
-      if (urls.has(member.url)) {
-        throw new Error(`成员详情地址「${member.url}」重复，请在 memberRoutes.ts 中为同名介绍配置独立地址`)
-      }
-      urls.add(member.url)
     }
     const listed = { current: new Set<string>(), alumni: new Set<string>() }
     const fm = rawData.find(({ url }) => url === '/archive/members/')?.frontmatter ?? {}
